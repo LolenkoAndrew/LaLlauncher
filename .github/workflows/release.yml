@@ -1,112 +1,78 @@
-name: Build Application and Make Release
+name: Release
 
+# Push a tag such as 0.2.0 (the same as the version in CMakeLists.txt) to publish that version.
+# Launchers that are already installed offer the update by themselves.
 on:
   push:
-    tags:
-      - "*"
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
 
 permissions: {}
 
 jobs:
-  build_release:
-    name: Build Release
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare the tag with the version in CMakeLists.txt
+        run: |
+          part() { sed -n "s/^set(Launcher_VERSION_$1 \([0-9]*\))/\1/p" CMakeLists.txt; }
+          version="$(part MAJOR).$(part MINOR).$(part PATCH)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but CMakeLists.txt says $version"
+            exit 1
+          fi
+
+  build:
+    needs: check
     uses: ./.github/workflows/build.yml
     permissions:
       contents: read
-      # Required for Azure Trusted Signing
       id-token: write
-      # Required for vcpkg binary cache
       packages: write
     with:
       build-type: Release
-      environment: Release
     secrets: inherit
 
-  create_release:
-    needs: build_release
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
     permissions:
-      contents: write
-    runs-on: ubuntu-slim
-    outputs:
-      upload_url: ${{ steps.create_release.outputs.upload_url }}
+      contents: write # the copy on GitHub
+      id-token: write # proves to the update server that this is our workflow
+    env:
+      V: ${{ github.ref_name }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          submodules: "true"
-          path: "PrismLauncher-source"
-      - name: Download artifacts
-        uses: actions/download-artifact@v8
-      - name: Grab and store version
+          path: artifacts
+      - name: Collect the downloads
         run: |
-          tag_name=$(echo ${{ github.ref }} | grep -oE "[^/]+$")
-          echo "VERSION=$tag_name" >> $GITHUB_ENV
-      - name: Package artifacts properly
+          set -eux
+          mkdir out
+          cd artifacts
+          mv LaLlauncher-Linux-Qt6-Portable*/LaLlauncher-portable.tar.gz "../out/LaLlauncher-Linux-Qt6-Portable-$V.tar.gz"
+          mv LaLlauncher-*.AppImage/LaLlauncher-*-x86_64.AppImage ../out/LaLlauncher-Linux-x86_64.AppImage
+          mv LaLlauncher-*.AppImage.zsync/LaLlauncher-*-x86_64.AppImage.zsync ../out/LaLlauncher-Linux-x86_64.AppImage.zsync
+          mv LaLlauncher-Windows-MSVC-Setup*/LaLlauncher-Setup.exe "../out/LaLlauncher-Windows-MSVC-Setup-$V.exe"
+          (cd LaLlauncher-Windows-MSVC-Portable* && zip -qr9 "../../out/LaLlauncher-Windows-MSVC-Portable-$V.zip" .)
+          mv LaLlauncher-macOS*.dmg/LaLlauncher.dmg "../out/LaLlauncher-macOS-$V.dmg"
+          mv LaLlauncher-macOS*/LaLlauncher.zip "../out/LaLlauncher-macOS-$V.zip"
+          mv LaLlauncher-macOS*/LaLlauncher.zip.sig ../mac.sig || true
+      - name: Make the macOS update feed
         run: |
-          mv ${{ github.workspace }}/PrismLauncher-source PrismLauncher-${{ env.VERSION }}
-          mv PrismLauncher-Linux-Qt6-Portable*/PrismLauncher-portable.tar.gz PrismLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv PrismLauncher-Linux-aarch64-Qt6-Portable*/PrismLauncher-portable.tar.gz PrismLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv PrismLauncher-*.AppImage/PrismLauncher-*-x86_64.AppImage PrismLauncher-Linux-x86_64.AppImage
-          mv PrismLauncher-*.AppImage.zsync/PrismLauncher-*-x86_64.AppImage.zsync PrismLauncher-Linux-x86_64.AppImage.zsync
-          mv PrismLauncher-*.AppImage/PrismLauncher-*-aarch64.AppImage PrismLauncher-Linux-aarch64.AppImage
-          mv PrismLauncher-*.AppImage.zsync/PrismLauncher-*-aarch64.AppImage.zsync PrismLauncher-Linux-aarch64.AppImage.zsync
-          mv PrismLauncher-macOS*/PrismLauncher.zip PrismLauncher-macOS-${{ env.VERSION }}.zip
-          mv PrismLauncher-macOS*/PrismLauncher.dmg PrismLauncher-macOS-${{ env.VERSION }}.dmg
-
-          tar --exclude='.git' -czf PrismLauncher-${{ env.VERSION }}.tar.gz PrismLauncher-${{ env.VERSION }}
-
-          for d in PrismLauncher-Windows-MSVC*; do
-            cd "${d}" || continue
-            LEGACY="$(echo -n ${d} | grep -o Legacy || true)"
-            ARM64="$(echo -n ${d} | grep -o arm64 || true)"
-            INST="$(echo -n ${d} | grep -o Setup || true)"
-            PORT="$(echo -n ${d} | grep -o Portable || true)"
-            NAME="PrismLauncher-Windows-MSVC"
-            test -z "${LEGACY}" || NAME="${NAME}-Legacy"
-            test -z "${ARM64}" || NAME="${NAME}-arm64"
-            test -z "${PORT}" || NAME="${NAME}-Portable"
-            test -z "${INST}" || mv PrismLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
-            test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
-            cd ..
-          done
-
-          for d in PrismLauncher-Windows-MinGW-w64*; do
-            cd "${d}" || continue
-            INST="$(echo -n ${d} | grep -o Setup || true)"
-            PORT="$(echo -n ${d} | grep -o Portable || true)"
-            NAME="PrismLauncher-Windows-MinGW-w64"
-            test -z "${PORT}" || NAME="${NAME}-Portable"
-            test -z "${INST}" || mv PrismLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
-            test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
-            cd ..
-          done
-
-      - name: Create release
-        id: create_release
-        uses: softprops/action-gh-release@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: ${{ github.ref }}
-          name: Prism Launcher ${{ env.VERSION }}
-          draft: true
-          prerelease: false
-          fail_on_unmatched_files: true
-          files: |
-            PrismLauncher-Linux-x86_64.AppImage
-            PrismLauncher-Linux-x86_64.AppImage.zsync
-            PrismLauncher-Linux-aarch64.AppImage
-            PrismLauncher-Linux-aarch64.AppImage.zsync
-            PrismLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-            PrismLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
-            PrismLauncher-Windows-MinGW-w64-${{ env.VERSION }}.zip
-            PrismLauncher-Windows-MinGW-w64-Portable-${{ env.VERSION }}.zip
-            PrismLauncher-Windows-MinGW-w64-Setup-${{ env.VERSION }}.exe
-            PrismLauncher-Windows-MSVC-arm64-${{ env.VERSION }}.zip
-            PrismLauncher-Windows-MSVC-arm64-Portable-${{ env.VERSION }}.zip
-            PrismLauncher-Windows-MSVC-arm64-Setup-${{ env.VERSION }}.exe
-            PrismLauncher-Windows-MSVC-${{ env.VERSION }}.zip
-            PrismLauncher-Windows-MSVC-Portable-${{ env.VERSION }}.zip
-            PrismLauncher-Windows-MSVC-Setup-${{ env.VERSION }}.exe
-            PrismLauncher-macOS-${{ env.VERSION }}.zip
-            PrismLauncher-macOS-${{ env.VERSION }}.dmg
-            PrismLauncher-${{ env.VERSION }}.tar.gz
+          if [ -f mac.sig ]; then
+            python3 tools/appcast.py "$V" "out/LaLlauncher-macOS-$V.zip" "$(cat mac.sig)" > out/appcast.xml
+          else
+            echo ":warning: No SPARKLE_ED25519_KEY secret, so Macs will not update themselves to this version." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish on the update server
+        run: python3 tools/publish.py launcher "$V" out
+      - name: Keep a copy on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$V" > /dev/null 2>&1 || gh release create "$V" --title "LaLlauncher $V" --generate-notes
+          gh release upload "$V" out/* --clobber

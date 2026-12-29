@@ -51,6 +51,7 @@
 #include "tools/GenericProfiler.h"
 #include "ui/InstanceWindow.h"
 #include "ui/MainWindow.h"
+#include "ui/lal/HomeWindow.h"
 #include "ui/ToolTipFilter.h"
 #include "ui/ViewLogWindow.h"
 
@@ -68,13 +69,6 @@
 #include "ui/pages/global/MinecraftPage.h"
 #include "ui/pages/global/ProxyPage.h"
 
-#include "ui/setupwizard/AutoJavaWizardPage.h"
-#include "ui/setupwizard/JavaWizardPage.h"
-#include "ui/setupwizard/LanguageWizardPage.h"
-#include "ui/setupwizard/LoginWizardPage.h"
-#include "ui/setupwizard/PasteWizardPage.h"
-#include "ui/setupwizard/SetupWizard.h"
-#include "ui/setupwizard/ThemeWizardPage.h"
 
 #include "ui/dialogs/CustomMessageBox.h"
 
@@ -946,7 +940,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_network.reset(new QNetworkAccessManager());
         QString proxyTypeStr = settings()->get("ProxyType").toString();
         QString addr = settings()->get("ProxyAddr").toString();
-        int port = settings()->get("ProxyPort").value<qint16>();
+        int port = settings()->get("ProxyPort").value<quint16>();
         QString user = settings()->get("ProxyUser").toString();
         QString pass = settings()->get("ProxyPass").toString();
         updateProxySettings(proxyTypeStr, addr, port, user, pass);
@@ -1061,7 +1055,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     }
 
 #ifdef Q_OS_MACOS
-    connect(this, &Application::clickedOnDock, this, [this]() { this->showMainWindow(); });
+    connect(this, &Application::clickedOnDock, this, [this]() { this->showHomeWindow(); });
 #endif
 
     connect(this, &Application::aboutToQuit, this, [this]() {
@@ -1239,87 +1233,21 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
 bool Application::createSetupWizard()
 {
-    bool javaRequired = [this]() {
-        if (BuildConfig.JAVA_DOWNLOADER_ENABLED && settings()->get("AutomaticJavaDownload").toBool()) {
-            return false;
-        }
-        bool ignoreJavaWizard = settings()->get("IgnoreJavaWizard").toBool();
-        if (ignoreJavaWizard) {
-            return false;
-        }
-        QString currentHostName = QHostInfo::localHostName();
-        QString oldHostName = settings()->get("LastHostname").toString();
-        if (currentHostName != oldHostName) {
-            settings()->set("LastHostname", currentHostName);
-            return true;
-        }
-        QString currentJavaPath = settings()->get("JavaPath").toString();
-        QString actualPath = FS::ResolveExecutable(currentJavaPath);
-        return actualPath.isNull();
-    }();
-    bool askjava = BuildConfig.JAVA_DOWNLOADER_ENABLED && !javaRequired && !settings()->get("AutomaticJavaDownload").toBool() &&
-                   !settings()->get("AutomaticJavaSwitch").toBool() && !settings()->get("UserAskedAboutAutomaticJavaDownload").toBool();
-    bool languageRequired = settings()->get("Language").toString().isEmpty();
-    bool pasteInterventionRequired = settings()->get("PastebinURL") != "";
-    bool validWidgets = m_themeManager->isValidApplicationTheme(settings()->get("ApplicationTheme").toString());
-    bool validIcons = m_themeManager->isValidIconTheme(settings()->get("IconTheme").toString());
-    bool login = !m_accounts->anyAccountIsValid() && (capabilities().testAnyFlags(Application::SupportsMSA));
-    bool themeInterventionRequired = !validWidgets || !validIcons;
-    bool wizardRequired = javaRequired || languageRequired || pasteInterventionRequired || themeInterventionRequired || askjava || login;
-    if (wizardRequired) {
-        const bool darkMode = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
-        // set default theme after going into theme wizard
-        if (!validIcons) {
-            QString defaultIconTheme;
-            if (QApplication::style()->name() == "breeze") {
-                defaultIconTheme = darkMode ? "breeze_dark" : "breeze_light";
-            } else {
-                defaultIconTheme = darkMode ? "flat_white" : "flat";
-            }
-
-            settings()->set("IconTheme", defaultIconTheme);
-        }
-        if (!validWidgets) {
-#if defined(Q_OS_LINUX)
-            const QString style = "system";
-#else
-            const QString style = darkMode ? QStringLiteral("dark") : QStringLiteral("bright");
-
-#endif
-
-            settings()->set("ApplicationTheme", style);
-        }
-
-        m_themeManager->applyCurrentlySelectedTheme(true);
-
-        SetupWizard setupWizard;
-        if (languageRequired) {
-            setupWizard.addPage(new LanguageWizardPage(&setupWizard));
-        }
-
-        if (javaRequired) {
-            setupWizard.addPage(new JavaWizardPage(&setupWizard));
-        } else if (askjava) {
-            setupWizard.addPage(new AutoJavaWizardPage(&setupWizard));
-        }
-
-        if (pasteInterventionRequired) {
-            setupWizard.addPage(new PasteWizardPage(&setupWizard));
-        }
-
-        if (themeInterventionRequired) {
-            setupWizard.addPage(new ThemeWizardPage(&setupWizard));
-        }
-
-        if (login) {
-            setupWizard.addPage(new LoginWizardPage(&setupWizard));
-        }
-        if (setupWizard.exec() != QDialog::Accepted) {
-            qWarning() << "Setup wizard was not completed; continuing with the current settings";
-        }
+    // LaLlauncher starts straight on the home screen: pick sensible defaults instead of asking.
+    // Signing in happens there too, the first time someone presses Play.
+    if (settings()->get("Language").toString().isEmpty()) {
+        settings()->set("Language", QLocale::system().name());
     }
-
-    return wizardRequired;
+    if (!m_themeManager->isValidIconTheme(settings()->get("IconTheme").toString())) {
+        settings()->set("IconTheme", "flat");
+    }
+    if (!m_themeManager->isValidApplicationTheme(settings()->get("ApplicationTheme").toString())) {
+        settings()->set("ApplicationTheme", "bright");
+    }
+    if (settings()->get("PastebinURL") != "") {
+        settings()->reset("PastebinURL");
+    }
+    return false;
 }
 
 bool Application::updaterEnabled()
@@ -1410,8 +1338,8 @@ void Application::performMainStartupAction()
     }
     if (!m_mainWindow) {
         // normal main window
-        showMainWindow(false);
-        qDebug() << "<> Main window shown.";
+        showHomeWindow();
+        qDebug() << "<> Home window shown.";
     }
 
     // initialize the updater
@@ -1422,7 +1350,7 @@ void Application::performMainStartupAction()
         m_updater.reset(new MacSparkleUpdater());
 #endif
 #else
-        m_updater.reset(new PrismExternalUpdater(m_mainWindow, m_rootPath, m_dataPath));
+        m_updater.reset(new PrismExternalUpdater(m_homeWindow, m_rootPath, m_dataPath));
 #endif
         qDebug() << "<> Updater started.";
     }
@@ -1435,7 +1363,7 @@ void Application::performMainStartupAction()
 
     if (!m_urlsToImport.isEmpty()) {
         qDebug() << "<> Importing from url:" << m_urlsToImport;
-        m_mainWindow->processURLs(m_urlsToImport);
+        showMainWindow(false)->processURLs(m_urlsToImport);
     }
 }
 
@@ -1476,7 +1404,7 @@ void Application::messageReceived(const QByteArray& message)
     }
 
     if (command == "activate") {
-        showMainWindow();
+        showHomeWindow();
     } else if (command == "import") {
         QString url = received.args["url"];
         if (url.isEmpty()) {
@@ -1583,6 +1511,8 @@ bool Application::launch(MinecraftInstance* instance,
             controller->setParentWidget(instance->window());
         } else if (m_mainWindow != nullptr) {
             controller->setParentWidget(m_mainWindow);
+        } else if (m_homeWindow != nullptr) {
+            controller->setParentWidget(m_homeWindow);
         }
         connect(controller, &LaunchController::finished, this, &Application::controllerFinished);
         addRunningInstance();
@@ -1718,6 +1648,24 @@ MainWindow* Application::showMainWindow(bool minimized)
         m_openWindows++;
     }
     return m_mainWindow;
+}
+
+Lal::HomeWindow* Application::showHomeWindow()
+{
+    if (m_homeWindow) {
+        m_homeWindow->setWindowState(m_homeWindow->windowState() & ~Qt::WindowMinimized);
+        m_homeWindow->raise();
+        m_homeWindow->activateWindow();
+    } else {
+        m_homeWindow = new Lal::HomeWindow();
+        m_homeWindow->show();
+        connect(m_homeWindow, &Lal::HomeWindow::isClosing, this, [this] {
+            m_homeWindow = nullptr;
+            on_windowClose();
+        });
+        m_openWindows++;
+    }
+    return m_homeWindow;
 }
 
 ViewLogWindow* Application::showLogWindow()

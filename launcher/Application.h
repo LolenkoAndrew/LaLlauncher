@@ -55,6 +55,9 @@ class LaunchController;
 class LocalPeer;
 class InstanceWindow;
 class MainWindow;
+namespace Lal {
+class HomeWindow;
+}
 class ViewLogWindow;
 class GenericPageProvider;
 class QFile;
@@ -184,6 +187,7 @@ class Application : public QApplication {
 
     InstanceWindow* showInstanceWindow(MinecraftInstance* instance, const QString& page = QString());
     MainWindow* showMainWindow(bool minimized = false);
+    Lal::HomeWindow* showHomeWindow();
     ViewLogWindow* showLogWindow();
 
     void updateIsRunning(bool running);
@@ -275,6 +279,9 @@ class Application : public QApplication {
 
     // main window, if any
     MainWindow* m_mainWindow = nullptr;
+
+    // the simple start screen
+    Lal::HomeWindow* m_homeWindow = nullptr;
 
     // log window, if any
     ViewLogWindow* m_viewLogWindow = nullptr;

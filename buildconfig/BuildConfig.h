@@ -163,6 +163,9 @@ class Config {
      */
     QString META_URL;
 
+    /// Address of LaLlauncher's version list
+    QString LAL_CATALOG_URL;
+
     QString GLFW_LIBRARY_NAME;
     QString OPENAL_LIBRARY_NAME;
     QString SDL_LIBRARY_NAME;

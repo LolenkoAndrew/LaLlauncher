@@ -296,6 +296,12 @@ set(MINECRAFT_SOURCES
     minecraft/Library.cpp
     minecraft/Library.h
     minecraft/MojangDownloadInfo.h
+    lal/Catalog.cpp
+    lal/Catalog.h
+    lal/CatalogService.cpp
+    lal/CatalogService.h
+    lal/InstallTask.cpp
+    lal/InstallTask.h
     minecraft/VanillaInstanceCreationTask.cpp
     minecraft/VanillaInstanceCreationTask.h
     minecraft/VersionFile.cpp
@@ -910,6 +916,8 @@ SET(LAUNCHER_SOURCES
     ui/pages/instance/ScreenshotsPage.h
     ui/pages/instance/OtherLogsPage.cpp
     ui/pages/instance/OtherLogsPage.h
+    ui/lal/HomeWindow.cpp
+    ui/lal/HomeWindow.h
     ui/pages/instance/ServersPage.cpp
     ui/pages/instance/ServersPage.h
     ui/pages/instance/WorldListPage.cpp
@@ -1192,6 +1200,7 @@ endif()
 
 qt_add_resources(LAUNCHER_RESOURCES
     resources/backgrounds/backgrounds.qrc
+    resources/lal/lal.qrc
     resources/multimc/multimc.qrc
     resources/pe_dark/pe_dark.qrc
     resources/pe_light/pe_light.qrc

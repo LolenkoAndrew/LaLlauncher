@@ -57,15 +57,15 @@ PrismExternalUpdater::PrismExternalUpdater(QWidget* parent, const QString& appDi
 {
     priv->appDir = QDir(appDir);
     priv->dataDir = QDir(dataDir);
-    auto settingsFile = priv->dataDir.absoluteFilePath("prismlauncher_update.cfg");
+    auto settingsFile = priv->dataDir.absoluteFilePath("lallauncher_update.cfg");
     priv->settings = std::make_unique<QSettings>(settingsFile, QSettings::Format::IniFormat);
     priv->allowBeta = priv->settings->value("allow_beta", false).toBool();
     priv->autoCheck = priv->settings->value("auto_check", true).toBool();
     bool intervalOk = false;
-    // default once per day
-    priv->updateInterval = priv->settings->value("update_interval", 86400).toInt(&intervalOk);
+    // LaLlauncher: every hour, so that friends get new versions soon
+    priv->updateInterval = priv->settings->value("update_interval", 3600).toInt(&intervalOk);
     if (!intervalOk) {
-        priv->updateInterval = 86400;
+        priv->updateInterval = 3600;
     }
     if (const auto lastCheck = priv->settings->value("last_check"); !lastCheck.isNull() && lastCheck.isValid()) {
         priv->lastCheck = QDateTime::fromString(lastCheck.toString(), Qt::ISODate);
@@ -140,7 +140,7 @@ void PrismExternalUpdater::checkForUpdates(bool triggeredByUser) const
     }
     QCoreApplication::processEvents();
 
-    if (auto resultFinished = proc.waitForFinished(60000); !resultFinished) {
+    if (auto resultFinished = proc.waitForFinished(triggeredByUser ? 60000 : 10000); !resultFinished) {
         proc.kill();
         auto err = proc.error();
         auto output = proc.readAll();
@@ -152,7 +152,9 @@ void PrismExternalUpdater::checkForUpdates(bool triggeredByUser) const
         msgBox.setDetailedText(output);
         msgBox.setMinimumWidth(460);
         msgBox.adjustSize();
-        msgBox.exec();
+        if (triggeredByUser) {
+            msgBox.exec();
+        }
         priv->lastCheck = QDateTime::currentDateTime();
         priv->settings->setValue("last_check", priv->lastCheck.toString(Qt::ISODate));
         priv->settings->sync();
@@ -189,7 +191,9 @@ void PrismExternalUpdater::checkForUpdates(bool triggeredByUser) const
                 msgBox.setDetailedText(QString(stdError));
                 msgBox.setMinimumWidth(460);
                 msgBox.adjustSize();
-                msgBox.exec();
+                if (triggeredByUser) {  // being offline is no reason to bother anyone at every start
+                    msgBox.exec();
+                }
             }
             break;
         case 100:

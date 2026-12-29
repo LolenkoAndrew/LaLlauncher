@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "news": "",
+  "default": "vanilla-26.1",
+  "versions": [
+    {
+      "id": "vanilla-26.1",
+      "name": "Vanilla 26.1",
+      "description": "Plain Minecraft, no mods.",
+      "revision": 1,
+      "minecraft": "26.1",
+      "java": {
+        "name": "temurin-25.0.5.1",
+        "downloads": {
+          "linux-x64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+            "sha256": "2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf"
+          },
+          "linux-arm64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
+            "sha256": "c6161dcfb365024fbfbcda265343d562d6f821c78dd8e7aeaeaf294893f6ff8b"
+          },
+          "windows-x64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_windows_hotspot_25.0.5.1_2.zip",
+            "sha256": "3260a1b9899f30ac80d737daafc053042c525249f52d066101fbf81d78d73f25"
+          },
+          "mac-os-x64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_mac_hotspot_25.0.5.1_2.tar.gz",
+            "sha256": "fac7e81bba96b45cfc3381dbc8bbca6ffd129e3e30aed70493245b61dde7d639"
+          },
+          "mac-os-arm64": {
+            "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+            "sha256": "70adbb3ce5cf924c8b60dd84272fdd5fba6d021014aa0c1f5cf66a198bd270c5"
+          }
+        }
+      },
+      "memoryMb": 4096,
+      "servers": [
+        {
+          "name": "LaL test server",
+          "address": "127.0.0.1:25565"
+        }
+      ],
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+#lalHome { background: #fff4e6; color: #46343f; }
+#lalHome QLabel { color: #46343f; background: transparent; font-size: 14px; }
+#lalHome #title { font-size: 26px; font-weight: 800; padding-left: 8px; }
+#lalHome #news { background: #ffe3c9; border-radius: 12px; padding: 10px 14px; }
+#lalHome #card { background: #fffdfa; border-radius: 20px; }
+#lalHome #details, #lalHome #status, #lalHome #version, #lalHome #serverState { color: #7a6470; }
+#lalHome #version { font-size: 12px; }
+
+#lalHome #versions {
+    background: #fff4e6; color: #46343f; border: 2px solid transparent; border-radius: 14px;
+    padding: 10px 16px; font-size: 20px; font-weight: 700; min-height: 28px;
+}
+#lalHome #versions:hover, #lalHome #versions:focus { border-color: #ff7f6e; }
+#lalHome #versions::drop-down { border: none; width: 40px; }
+#lalHome #versions::down-arrow { image: url(:/lal/arrow.svg); width: 16px; height: 16px; }
+#lalHome #versions QAbstractItemView {
+    background: #fffdfa; color: #46343f; border: 2px solid #ffd9c2; outline: none; padding: 4px;
+    selection-background-color: #ffe3c9; selection-color: #46343f; font-size: 16px;
+}
+#lalHome #versions QAbstractItemView::item { padding: 8px 10px; border-radius: 8px; }
+#lalHome #versions QAbstractItemView::item:selected { background: #ffe3c9; color: #46343f; }
+
+#lalHome QWidget[server="true"] { background: #eaf6ee; border-radius: 12px; }
+#lalHome #serverName { font-weight: 600; }
+
+#lalHome QPushButton { border: 2px solid transparent; border-radius: 12px; padding: 7px 16px; color: #46343f; background: #ffe3c9; font-weight: 600; font-size: 14px; }
+#lalHome QPushButton:hover { background: #ffd5b0; }
+#lalHome QPushButton:focus { border-color: #46343f; }
+#lalHome QPushButton:disabled { color: #9c8c94; background: #f3e8dc; }
+#lalHome #join { background: #2f7d57; color: #ffffff; padding: 5px 16px; }
+#lalHome #join:hover { background: #27694a; }
+#lalHome #join:disabled { background: #cfe3d6; color: #6c8576; }
+#lalHome #play { background: #c8402f; color: #ffffff; border-radius: 18px; padding: 13px 40px; font-size: 18px; font-weight: 800; }
+#lalHome #play:hover { background: #ae3425; }
+#lalHome #play:disabled { background: #f0cfc7; color: #8d625a; }
+#lalHome QPushButton[link="true"] { background: transparent; color: #7a6470; padding: 4px 6px; font-weight: 500; font-size: 13px; }
+#lalHome QPushButton[link="true"]:hover { color: #46343f; text-decoration: underline; }
+
+#lalHome QProgressBar { background: #ffe3c9; border: none; border-radius: 5px; }
+#lalHome QProgressBar::chunk { background: #ff7f6e; border-radius: 5px; }

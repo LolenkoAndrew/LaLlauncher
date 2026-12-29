@@ -62,3 +62,33 @@ flatbuild
 
 # Snap
 *.snap
+
+# fetched by tools/get-vcpkg.sh
+/cmake/vcpkg/
+
+# Never commit keys, sign-ins or notes about anyone's machines, see docs/specs/privacy.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.ppk
+id_rsa*
+id_ed25519*
+*[Kk]ey*.txt
+accounts.json
+.credentials*
+.runner
+/private/
+*.local.md
+
+# Python
+__pycache__/
+*.pyc
+
+# Data of a launcher or update server started from here
+/data/
+/test-data/

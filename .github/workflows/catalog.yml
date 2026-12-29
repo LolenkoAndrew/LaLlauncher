@@ -1,0 +1,36 @@
+name: Catalog
+
+# Checks the version list and, on main, sends it to the update server. Friends' launchers pick it up at their next start.
+on:
+  push:
+    branches: [main]
+    paths: ["catalog/**", "tools/lal.py", "tools/publish.py", "server/**", ".github/workflows/catalog.yml"]
+  pull_request:
+    paths: ["catalog/**", "tools/lal.py", "tools/publish.py", "server/**", ".github/workflows/catalog.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: catalog-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/lal.py check
+      - run: python3 server/test_updates.py
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/publish.py catalog

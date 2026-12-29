@@ -1,0 +1,10 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/lal">
+        <file>home.qss</file>
+        <file>mascot.svg</file>
+        <file>arrow.svg</file>
+        <!-- shown until the current list was loaded once -->
+        <file alias="catalog.json">../../../catalog/catalog.json</file>
+    </qresource>
+</RCC>
