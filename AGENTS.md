@@ -7,7 +7,8 @@ screen on top. The owner asks for new versions and modpacks; most tasks only tou
 `python3 tools/check_private.py`. If you find private data anywhere, also in old files, remove it and tell the owner. The rules are in
 [docs/specs/privacy.md](docs/specs/privacy.md); read them before your first commit, and run `git config core.hooksPath tools/hooks` once.
 
-Read the spec for your task first:
+[docs/new-version.md](docs/new-version.md) is the owner's guide from a new version to friends playing it. Keep it correct when something
+in it changes. Read the spec for your task first:
 
 | Task | Spec |
 | --- | --- |

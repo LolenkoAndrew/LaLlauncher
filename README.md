@@ -19,7 +19,10 @@ Download the newest file from [launcher.eblalka.org](https://launcher.eblalka.or
 ## Give friends a new version or modpack
 
 Everything the launcher shows comes from [`catalog/catalog.json`](catalog/catalog.json) on the `main` branch. Merge a change
-there, and it goes to the update server; every launcher has it at its next start. See [docs/specs/catalog.md](docs/specs/catalog.md).
+there, and it goes to the update server; every launcher has it at its next start.
+
+**[Make a new version and share it with friends](docs/new-version.md)** explains every step, also for a new launcher build and for new
+friends.
 
 ## Work on it
 
