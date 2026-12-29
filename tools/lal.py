@@ -3,6 +3,7 @@
 
   lal.py check                           check catalog/catalog.json
   lal.py list                            list the versions
+  lal.py info MINECRAFT                  show the Java and the newest mod loaders for a Minecraft version
   lal.py new ID --name N --minecraft V   add a version (see --help for loader, server, copy)
   lal.py sync ID                         list the files of catalog/packs/ID/ in the version
   lal.py mod ID SLUG [--version V]       add or update a mod from Modrinth
@@ -213,6 +214,27 @@ def cmd_sync(args):
     print(f"{args.id} now has {len(files)} files, revision {version['revision']}")
 
 
+def cmd_info(args):
+    # the same lists that the launcher uses, so a loader from here can be installed
+    meta = "https://meta.prismlauncher.org/v1"
+    game = next((v for v in json.loads(fetch(f"{meta}/net.minecraft/index.json"))["versions"] if v["version"] == args.minecraft), None)
+    if not game:
+        die(f"there is no Minecraft {args.minecraft}")
+    java = json.loads(fetch(f"{meta}/net.minecraft/{args.minecraft}.json")).get("compatibleJavaMajors", [])
+    print(f"Minecraft {args.minecraft} ({game['type']}), Java {' or '.join(map(str, java)) or 'unknown'}")
+    for kind, uid in (("fabric", "net.fabricmc.fabric-loader"), ("quilt", "org.quiltmc.quilt-loader"),
+                      ("neoforge", "net.neoforged"), ("forge", "net.minecraftforge")):
+        fitting = []
+        for v in json.loads(fetch(f"{meta}/{uid}/index.json"))["versions"]:
+            game = next((r.get("equals") for r in v.get("requires", []) if r["uid"] == "net.minecraft"), None)
+            if game in (None, args.minecraft):  # Fabric and Quilt loaders fit every Minecraft version they support at all
+                fitting.append(v)
+        stable = [v for v in fitting if v.get("type") != "beta" and "beta" not in v["version"]]
+        if fitting:
+            best = (stable or fitting)[0]["version"]
+            print(f"  {kind}:{best}" + ("" if stable else "  (only beta versions)"))
+
+
 def cmd_mod(args):
     catalog = load()
     version = find(catalog, args.id)
@@ -295,6 +317,7 @@ def main():
 
     command("check", cmd_check)
     command("list", cmd_list)
+    command("info", cmd_info, "minecraft")
     new = command("new", cmd_new, "id")
     new.add_argument("--name", required=True)
     new.add_argument("--minecraft", required=True)

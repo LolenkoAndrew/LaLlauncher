@@ -7,8 +7,8 @@ There are two kinds of "new version". Most of the time you want the first one.
 | a Minecraft version, a modpack, a mod update, a server address or a message | [Change the version list](#1-a-minecraft-version-modpack-or-server) | at the next start of the launcher |
 | a change of the launcher program itself | [Release the launcher](#2-the-launcher-itself) | as an update offer, on a Mac as a new download |
 
-**The easy way for both:** ask a coding agent such as Claude Code, for example "Add a modpack for Minecraft 26.1 with Fabric, Sodium and
-these mods, with the server play.example.com". It follows this page. The rest shows how it works by hand.
+**The easy way:** ask Claude Code in this repository. It has a skill for it: type `/new-version` and say what you want, for example "Add a modpack for Minecraft 26.1 with Fabric, Sodium and
+these mods, with the server play.example.com". It asks before anything goes to your friends. The rest shows how it works by hand.
 
 Everything in this repository is public. Never put passwords, keys, your home address on the internet or other private data into it, see
 [specs/privacy.md](specs/privacy.md).
@@ -41,10 +41,11 @@ python3 tools/lal.py new vanilla-26.2 --name "Vanilla 26.2" --minecraft 26.2 --c
 `--copy` takes over Java, memory and the servers of that version. The new version comes first in the dropdown. Newer Minecraft may need
 a newer Java, see [specs/catalog.md](specs/catalog.md).
 
-A modpack. Take the loader version from the [Fabric](https://fabricmc.net/use/installer/) or [NeoForge](https://neoforged.net/) site:
+A modpack. `python3 tools/lal.py info 26.1` shows the newest Fabric, Quilt, NeoForge and Forge for that Minecraft version, and which
+Java it needs:
 
 ```sh
-python3 tools/lal.py new party-26.1 --name "Party pack" --minecraft 26.1 --loader fabric:0.18.4 --copy vanilla-26.1
+python3 tools/lal.py new party-26.1 --name "Party pack" --minecraft 26.1 --loader fabric:0.20.1 --copy vanilla-26.1
 python3 tools/lal.py mod party-26.1 sodium       # a mod from Modrinth: the last part of its page's address
 python3 tools/lal.py sync party-26.1             # your own files, see below
 ```

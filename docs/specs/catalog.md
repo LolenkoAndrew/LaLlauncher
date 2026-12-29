@@ -29,7 +29,7 @@ python3 tools/lal.py mod party-26.1 sodium        # from Modrinth, with its chec
 python3 tools/lal.py sync party-26.1              # own mods and settings from catalog/packs/party-26.1/
 ```
 
-Put your own files into `catalog/packs/<id>/` the way they should appear in the game folder, for example `mods/my-mod.jar` or
+`python3 tools/lal.py info 26.1` shows the newest loader versions and the Java for a Minecraft version. Put your own files into `catalog/packs/<id>/` the way they should appear in the game folder, for example `mods/my-mod.jar` or
 `config/my-mod.toml`, then run `sync`. Run it again after every change, also after deleting a file. Keep single files under
 50 MB; GitHub refuses files over 100 MB.
 

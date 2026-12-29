@@ -36,6 +36,8 @@ ALLOWED = [
     r".*@([\w-]+\.)*example\.(com|org|net)|git@(github|gitlab)\.com",
 ]
 ALLOWED = re.compile("|".join(f"(?:{a})" for a in ALLOWED))
+SERVER = re.compile(r'"address": "[^"]*",?')
+LOCAL = re.compile(r"10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.")
 # Files of Prism Launcher, already public. Names and addresses in them are those of its authors.
 PRISM = "Import Prism Launcher"
 
@@ -58,6 +60,9 @@ def rules():
 def check_line(where, line, found, problems):
     for name, rule in found.items():
         for match in rule.finditer(line):
+            if name == "IP address" and SERVER.fullmatch(line.strip()) and "catalog/catalog.json" in where \
+                    and not LOCAL.match(match[0]):
+                continue  # the address of a Minecraft server is there for everyone to join
             if not ALLOWED.fullmatch(match[0]):
                 # do not print secrets: build logs are public too
                 problems.add(f"{where}: {name} ({match[0][:4]}…)")

@@ -8,7 +8,7 @@ screen on top. The owner asks for new versions and modpacks; most tasks only tou
 [docs/specs/privacy.md](docs/specs/privacy.md); read them before your first commit, and run `git config core.hooksPath tools/hooks` once.
 
 [docs/new-version.md](docs/new-version.md) is the owner's guide from a new version to friends playing it. Keep it correct when something
-in it changes. Read the spec for your task first:
+in it changes. The skill `/new-version` (`.claude/skills/new-version/SKILL.md`) does those steps. Read the spec for your task first:
 
 | Task | Spec |
 | --- | --- |
